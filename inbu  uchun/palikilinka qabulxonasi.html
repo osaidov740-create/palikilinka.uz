@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poliklinika Qabulxonasi - To'liq Tizim</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+ 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+ 
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+ 
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+ 
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+ 
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+ 
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+ 
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+ 
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+ 
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+ 
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+        }
+ 
+        .stat-card.blue .number { color: #667eea; }
+        .stat-card.green .number { color: #10b981; }
+        .stat-card.yellow .number { color: #f59e0b; }
+        .stat-card.red .number { color: #ef4444; }
+ 
+        .tabs {
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+ 
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: #f3f4f6;
+            color: #666;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+ 
+        .tab-btn:hover {
+            background: #e5e7eb;
+        }
+ 
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+ 
+        .content-section {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+ 
+        .content-section.active {
+            display: block;
+        }
+ 
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+ 
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+ 
+        .search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+ 
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+ 
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+ 
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+ 
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+ 
+        .btn-success:hover {
+            background: #059669;
+        }
+ 
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+ 
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+ 
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+ 
+        .btn-warning:hover {
+            background: #d97706;
+        }
+ 
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+ 
+        table thead {
+            background: #667eea;
+            color: white;
+        }
+ 
+        table th, table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+ 
+        table tbody tr:hover {
+            background: #f9fafb;
+        }
+ 
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+ 
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+ 
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+ 
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+ 
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+ 
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+ 
+        .modal.active {
+            display: flex;
+        }
+ 
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+ 
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+ 
+        .modal-header h2 {
+            color: #667eea;
+            font-size: 24px;
+        }
+ 
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+        }
+ 
+        .form-group {
+            margin-bottom: 20px;
+        }
+ 
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #374151;
+            font-weight: 500;
+        }
+ 
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+ 
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+ 
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+ 
+        .doctor-card {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+ 
+        .doctor-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+ 
+        .doctor-card h3 {
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+ 
+        .doctor-card .specialty {
+            color: #667eea;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+ 
+        .doctor-card .room {
+            color: #6b7280;
+            font-size: 14px;
+        }
+ 
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+ 
+        .actions .btn {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+ 
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+ 
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+ 
+        .filter-btn:hover {
+            border-color: #667eea;
+        }
+ 
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+ 
+        .info-card {
+            background: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+ 
+        .payment-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+ 
+        .payment-total {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+ 
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                overflow-x: auto;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+ 
+        .report-section {
+            margin-bottom: 30px;
+        }
+ 
+        .report-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+ 
+        .chart-container {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+ 
+        .prescription-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+ 
+        .prescription-item h4 {
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+ 
+        .prescription-item .dosage {
+            color: #667eea;
+            font-weight: 500;
+        }
+ 
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+ 
+        .alert-success {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+ 
+        .alert-danger {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+ 
+        .history-item {
+            border-left: 3px solid #667eea;
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+ 
+        .history-item .date {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+ 
+        .history-item .diagnosis {
+            font-weight: 500;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+ 
+        .history-item .notes {
+            color: #4b5563;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏥 Poliklinika Qabulxonasi - To'liq Boshqaruv Tizimi</h1>
+            <p>Bemorlar, shifokorlar, to'lovlar va hisobotlarni boshqarish</p>
+        </div>
+ 
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <h3>Bugungi bemorlar</h3>
+                <div class="number" id="stat-today">0</div>
+            </div>
+            <div class="stat-card yellow">
+                <h3>Navbatda</h3>
+                <div class="number" id="stat-queue">0</div>
+            </div>
+            <div class="stat-card green">
+                <h3>Qabulda</h3>
+                <div class="number" id="stat-active">0</div>
+            </div>
+            <div class="stat-card red">
+                <h3>Jami shifokorlar</h3>
+                <div class="number" id="stat-doctors">4</div>
+            </div>
+        </div>
+ 
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('bemorlar')">👥 Bemorlar</button>
+            <button class="tab-btn" onclick="showTab('shifokorlar')">👨‍⚕️ Shifokorlar</button>
+            <button class="tab-btn" onclick="showTab('tolovlar')">💰 To'lovlar</button>
+            <button class="tab-btn" onclick="showTab('dorilar')">💊 Dori-darmonlar</button>
+            <button class="tab-btn" onclick="showTab('tarix')">📋 Kasallik tarixi</button>
+            <button class="tab-btn" onclick="showTab('hisobotlar')">📊 Hisobotlar</button>
+            <button class="tab-btn" onclick="showTab('sozlamalar')">⚙️ Sozlamalar</button>
+        </div>
+ 
+        <!-- Bemorlar Bo'limi -->
+        <div id="bemorlar" class="content-section active">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #667eea;">Bemorlar ro'yxati</h2>
+                <button class="btn btn-primary" onclick="openModal('bemorQoshish')">➕ Yangi bemor</button>
+            </div>
+ 
+            <div class="search-bar">
+                <input type="text" id="searchBemorlar" placeholder="Bemor, telefon yoki shifokor qidiring..." oninput="filterBemorlar()">
+            </div>
+ 
+            <div class="filter-group">
+                <button class="filter-btn active" onclick="filterBemorlarByStatus('all')">Hammasi</button>
+                <button class="filter-btn" onclick="filterBemorlarByStatus('navbatda')">Navbatda</button>
+                <button class="filter-btn" onclick="filterBemorlarByStatus('qabulda')">Qabulda</button>
+                <button class="filter-btn" onclick="filterBemorlarByStatus('tugallangan')">Tugallangan</button>
+            </div>
+ 
+            <table>
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>F.I.Sh</th>
+                        <th>Yosh</th>
+                        <th>Telefon</th>
+                        <th>Shifokor</th>
+                        <th>Vaqt</th>
+                        <th>Holat</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody id="bemorlarTable"></tbody>
+            </table>
+        </div>
+ 
+        <!-- Shifokorlar Bo'limi -->
+        <div id="shifokorlar" class="content-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #667eea;">Shifokorlar</h2>
+                <button class="btn btn-primary" onclick="openModal('shifokorQoshish')">➕ Shifokor qo'shish</button>
+            </div>
+ 
+            <div id="shifokorlarList"></div>
+        </div>
+ 
+        <!-- To'lovlar Bo'limi -->
+        <div id="tolovlar" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">To'lovlar va hisob-kitob</h2>
+            
+            <div class="info-card">
+                <strong>💡 Ma'lumot:</strong> Bu bo'limda bemorlarning to'lovlari va moliyaviy hisobotlar ko'rsatiladi.
+            </div>
+ 
+            <div class="payment-total" id="totalPayment">
+                Jami tushum: 0 so'm
+            </div>
+ 
+            <div id="paymentsList"></div>
+        </div>
+ 
+        <!-- Dori-darmonlar Bo'limi -->
+        <div id="dorilar" class="content-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #667eea;">Dori-darmonlar bazasi</h2>
+                <button class="btn btn-primary" onclick="openModal('doriQoshish')">➕ Dori qo'shish</button>
+            </div>
+ 
+            <div class="search-bar">
+                <input type="text" id="searchDorilar" placeholder="Dori nomini qidiring..." oninput="filterDorilar()">
+            </div>
+ 
+            <div id="dorilarList"></div>
+        </div>
+ 
+        <!-- Kasallik tarixi Bo'limi -->
+        <div id="tarix" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Bemorlar kasallik tarixi</h2>
+            
+            <div class="search-bar">
+                <input type="text" id="searchTarix" placeholder="Bemor nomini kiriting..." oninput="filterTarix()">
+            </div>
+ 
+            <div id="tarixList"></div>
+        </div>
+ 
+        <!-- Hisobotlar Bo'limi -->
+        <div id="hisobotlar" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Hisobotlar va statistika</h2>
+ 
+            <div class="report-section">
+                <h3>📈 Kunlik statistika</h3>
+                <div class="chart-container" id="dailyStats"></div>
+            </div>
+ 
+            <div class="report-section">
+                <h3>📊 Shifokorlar bo'yicha</h3>
+                <div class="chart-container" id="doctorStats"></div>
+            </div>
+ 
+            <div class="report-section">
+                <h3>💰 Moliyaviy hisobot</h3>
+                <div class="chart-container" id="financialStats"></div>
+            </div>
+        </div>
+ 
+        <!-- Sozlamalar Bo'limi -->
+        <div id="sozlamalar" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Tizim sozlamalari</h2>
+ 
+            <div class="doctor-card">
+                <h3>Umumiy ma'lumotlar</h3>
+                <p><strong>Poliklinika nomi:</strong> QARSHI Shahar Poliklinikasi</p>
+                <p><strong>Manzil:</strong> QARSHI sh., KASBI tumani</p>
+                <p><strong>Telefon:</strong> +998 70 082 43 01</p>
+            </div>
+ 
+            <div class="doctor-card">
+                <h3>Ish vaqti</h3>
+                <p><strong>Dushanba - Juma:</strong> 08:00 - 18:00</p>
+                <p><strong>Shanba:</strong> 09:00 - 14:00</p>
+                <p><strong>Yakshanba:</strong> Dam olish</p>
+            </div>
+ 
+            <div class="doctor-card">
+                <h3>Ma'lumotlarni boshqarish</h3>
+                <div class="actions">
+                    <button class="btn btn-warning" onclick="exportData()">📥 Ma'lumotlarni yuklab olish</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Barcha ma'lumotlarni tozalash</button>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Bemor qo'shish Modal -->
+    <div id="bemorQoshish" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Yangi bemorni ro'yxatga olish</h2>
+                <button class="close-btn" onclick="closeModal('bemorQoshish')">&times;</button>
+            </div>
+            <form onsubmit="addBemor(event)">
+                <div class="form-group">
+                    <label>F.I.Sh (to'liq) *</label>
+                    <input type="text" id="bemorIsm" required placeholder="Masalan: Aliyev Aziz Akramovich">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Yosh *</label>
+                        <input type="number" id="bemorYosh" required min="0" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label>Telefon *</label>
+                        <input type="tel" id="bemorTelefon" required placeholder="+998901234567">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Manzil</label>
+                    <input type="text" id="bemorManzil" placeholder="Toshkent, Chilonzor tumani">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Shifokor *</label>
+                        <select id="bemorShifokor" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Vaqt *</label>
+                        <select id="bemorVaqt" required></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Sana *</label>
+                    <input type="date" id="bemorSana" required>
+                </div>
+                <div class="form-group">
+                    <label>Shikoyat</label>
+                    <textarea id="bemorShikoyat" rows="3" placeholder="Bemorning shikoyatlari..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Ro'yxatga olish</button>
+            </form>
+        </div>
+    </div>
+ 
+    <!-- Shifokor qo'shish Modal -->
+    <div id="shifokorQoshish" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Yangi shifokor qo'shish</h2>
+                <button class="close-btn" onclick="closeModal('shifokorQoshish')">&times;</button>
+            </div>
+            <form onsubmit="addShifokor(event)">
+                <div class="form-group">
+                    <label>F.I.Sh *</label>
+                    <input type="text" id="shifokorIsm" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Mutaxassislik *</label>
+                        <input type="text" id="shifokorMutaxassislik" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Xona raqami *</label>
+                        <input type="text" id="shifokorXona" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="tel" id="shifokorTelefon">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Qo'shish</button>
+            </form>
+        </div>
+    </div>
+ 
+    <!-- Dori qo'shish Modal -->
+    <div id="doriQoshish" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Yangi dori qo'shish</h2>
+                <button class="close-btn" onclick="closeModal('doriQoshish')">&times;</button>
+            </div>
+            <form onsubmit="addDori(event)">
+                <div class="form-group">
+                    <label>Dori nomi *</label>
+                    <input type="text" id="doriNom" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dozasi</label>
+                        <input type="text" id="doriDoza" placeholder="500mg">
+                    </div>
+                    <div class="form-group">
+                        <label>Narxi (so'm)</label>
+                        <input type="number" id="doriNarx" placeholder="50000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Qo'llanilishi</label>
+                    <textarea id="doriQollanish" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Qo'shish</button>
+            </form>
+        </div>
+    </div>
+ 
+    <script>
+        // Ma'lumotlar bazasi
+        let bemorlar = [
+            {id: 1, ism: "Aliyev Aziz Akramovich", yosh: 45, telefon: "+998901234567", manzil: "QASHQADARYO QARSHI SHAHAR", shifokor: "Dr. Karimov A.A.", vaqt: "09:00", sana: new Date().toISOString().split('T')[0], holat: "navbatda", shikoyat: "Bosh og'rig'i"},
+            {id: 2, ism: "Karimova Nodira Tulkinovna", yosh: 32, telefon: "+998901234568", manzil: "QASHQADARYO KASBI TUMAN", shifokor: "Dr. Rahimova N.T.", vaqt: "10:00", sana: new Date().toISOString().split('T')[0], holat: "qabulda", shikoyat: "Yurak og'rig'i"},
+            {id: 3, ism: "Toshmatov Javohir Shavkatovich", yosh: 28, telefon: "+998901234569", manzil: "QASHQADARYO KOSON TUMAN", shifokor: "Dr. Karimov A.A.", vaqt: "11:00", sana: new Date().toISOString().split('T')[0], holat: "navbatda", shikoyat: "Shamollash"},
+        ];
+ 
+        let shifokorlar = [
+            {id: 1, ism: "Dr. Karimov A.A.", mutaxassislik: "Terapevt", xona: "101", telefon: "+998901111111"},
+            {id: 2, ism: "Dr. Rahimova N.T.", mutaxassislik: "Kardiolog", xona: "202", telefon: "+998902222222"},
+            {id: 3, ism: "Dr. Toshmatov J.S.", mutaxassislik: "Nevrolog", xona: "303", telefon: "+998903333333"},
+            {id: 4, ism: "Dr. Yusupova M.A.", mutaxassislik: "Pediatr", xona: "404", telefon: "+998904444444"}
+        ];
+ 
+        let dorilar = [
+            {id: 1, nom: "Paracetamol", doza: "500mg", narx: 5000, qollanish: "Haroratni pasaytirish, og'riq qoldirish"},
+            {id: 2, nom: "Amoxicillin", doza: "250mg", narx: 25000, qollanish: "Antibiotik, infeksiyalarga qarshi"},
+            {id: 3, nom: "Aspirin", doza: "100mg", narx: 8000, qollanish: "Qonni suyultirish, og'riq qoldirish"}
+        ];
+ 
+        let kasallikTarixi = [
+            {id: 1, bemorIsm: "Aliyev Aziz Akramovich", sana: "2024-04-15", tashxis: "ARVI", shifokor: "Dr. Karimov A.A.", izoh: "Shamollash, harorat 38.5"},
+            {id: 2, bemorIsm: "Karimova Nodira Tulkinovna", sana: "2024-04-10", tashxis: "Gipertoniya", shifokor: "Dr. Rahimova N.T.", izoh: "Bosim 160/100, dori tayinlandi"}
+        ];
+ 
+        let vaqtlar = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"];
+ 
+        let currentFilter = 'all';
+ 
+        // LocalStorage'dan ma'lumotlarni yuklash
+        function loadFromStorage() {
+            const savedBemorlar = localStorage.getItem('bemorlar');
+            const savedShifokorlar = localStorage.getItem('shifokorlar');
+            const savedDorilar = localStorage.getItem('dorilar');
+            const savedTarix = localStorage.getItem('kasallikTarixi');
+ 
+            if (savedBemorlar) bemorlar = JSON.parse(savedBemorlar);
+            if (savedShifokorlar) shifokorlar = JSON.parse(savedShifokorlar);
+            if (savedDorilar) dorilar = JSON.parse(savedDorilar);
+            if (savedTarix) kasallikTarixi = JSON.parse(savedTarix);
+        }
+ 
+        // LocalStorage'ga saqlash
+        function saveToStorage() {
+            localStorage.setItem('bemorlar', JSON.stringify(bemorlar));
+            localStorage.setItem('shifokorlar', JSON.stringify(shifokorlar));
+            localStorage.setItem('dorilar', JSON.stringify(dorilar));
+            localStorage.setItem('kasallikTarixi', JSON.stringify(kasallikTarixi));
+        }
+ 
+        // Tab o'zgartirish
+        function showTab(tabName) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+ 
+            if (tabName === 'hisobotlar') {
+                generateReports();
+            }
+        }
+ 
+        // Modal ochish/yopish
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            
+            if (modalId === 'bemorQoshish') {
+                populateShifokorSelect();
+                populateVaqtSelect();
+                document.getElementById('bemorSana').value = new Date().toISOString().split('T')[0];
+            }
+        }
+ 
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+ 
+        // Shifokorlar selectni to'ldirish
+        function populateShifokorSelect() {
+            const select = document.getElementById('bemorShifokor');
+            select.innerHTML = '<option value="">Tanlang...</option>';
+            shifokorlar.forEach(s => {
+                select.innerHTML += `<option value="${s.ism}">${s.ism} - ${s.mutaxassislik}</option>`;
+            });
+        }
+ 
+        // Vaqt selectni to'ldirish
+        function populateVaqtSelect() {
+            const select = document.getElementById('bemorVaqt');
+            select.innerHTML = '<option value="">Tanlang...</option>';
+            vaqtlar.forEach(v => {
+                select.innerHTML += `<option value="${v}">${v}</option>`;
+            });
+        }
+ 
+        // Bemorlar jadvalini ko'rsatish
+        function renderBemorlar() {
+            const tbody = document.getElementById('bemorlarTable');
+            const search = document.getElementById('searchBemorlar').value.toLowerCase();
+            
+            let filtered = bemorlar.filter(b => {
+                const matchesSearch = b.ism.toLowerCase().includes(search) || 
+                                     b.telefon.includes(search) || 
+                                     b.shifokor.toLowerCase().includes(search);
+                
+                if (currentFilter === 'all') return matchesSearch;
+                return matchesSearch && b.holat === currentFilter;
+            });
+ 
+            tbody.innerHTML = '';
+            filtered.forEach((b, idx) => {
+                const badgeClass = b.holat === 'navbatda' ? 'badge-warning' : 
+                                  b.holat === 'qabulda' ? 'badge-success' : 'badge-info';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${b.ism}</td>
+                        <td>${b.yosh}</td>
+                        <td>${b.telefon}</td>
+                        <td>${b.shifokor}</td>
+                        <td>${b.vaqt}</td>
+                        <td><span class="badge ${badgeClass}">${b.holat}</span></td>
+                        <td>
+                            <div class="actions">
+                                <select onchange="updateBemorStatus(${b.id}, this.value)" class="btn btn-warning">
+                                    <option value="navbatda" ${b.holat === 'navbatda' ? 'selected' : ''}>Navbatda</option>
+                                    <option value="qabulda" ${b.holat === 'qabulda' ? 'selected' : ''}>Qabulda</option>
+                                    <option value="tugallangan" ${b.holat === 'tugallangan' ? 'selected' : ''}>Tugallangan</option>
+                                </select>
+                                <button class="btn btn-success" onclick="printTalon(${b.id})">Talon</button>
+                                <button class="btn btn-danger" onclick="deleteBemor(${b.id})">O'chirish</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+ 
+            updateStats();
+        }
+ 
+        // Bemor qo'shish
+        function addBemor(e) {
+            e.preventDefault();
+            
+            const bemor = {
+                id: bemorlar.length > 0 ? Math.max(...bemorlar.map(b => b.id)) + 1 : 1,
+                ism: document.getElementById('bemorIsm').value,
+                yosh: parseInt(document.getElementById('bemorYosh').value),
+                telefon: document.getElementById('bemorTelefon').value,
+                manzil: document.getElementById('bemorManzil').value,
+                shifokor: document.getElementById('bemorShifokor').value,
+                vaqt: document.getElementById('bemorVaqt').value,
+                sana: document.getElementById('bemorSana').value,
+                shikoyat: document.getElementById('bemorShikoyat').value,
+                holat: 'navbatda'
+            };
+ 
+            bemorlar.push(bemor);
+            saveToStorage();
+            renderBemorlar();
+            closeModal('bemorQoshish');
+            e.target.reset();
+            alert('✅ Bemor muvaffaqiyatli ro\'yxatga olindi!');
+        }
+ 
+        // Bemor holatini yangilash
+        function updateBemorStatus(id, status) {
+            const bemor = bemorlar.find(b => b.id === id);
+            if (bemor) {
+                bemor.holat = status;
+                saveToStorage();
+                renderBemorlar();
+            }
+        }
+ 
+        // Bemor o'chirish
+        function deleteBemor(id) {
+            if (confirm('Bemor ma\'lumotlarini o\'chirmoqchimisiz?')) {
+                bemorlar = bemorlar.filter(b => b.id !== id);
+                saveToStorage();
+                renderBemorlar();
+            }
+        }
+ 
+        // Talon chop etish
+        function printTalon(id) {
+            const bemor = bemorlar.find(b => b.id === id);
+            if (!bemor) return;
+ 
+            const talonText = `
+╔═══════════════════════════════════════════╗
+║     POLIKLINIKA QABULXONASI TALONI        ║
+╚═══════════════════════════════════════════╝
+ 
+Talon raqami: #${String(bemor.id).padStart(5, '0')}
+Sana: ${new Date(bemor.sana).toLocaleDateString('uz-UZ')}
+ 
+─────────────────────────────────────────────
+ 
+BEMOR MA'LUMOTLARI:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+F.I.Sh:     ${bemor.ism}
+Yosh:       ${bemor.yosh} yosh
+Telefon:    ${bemor.telefon}
+Manzil:     ${bemor.manzil || 'Ko\'rsatilmagan'}
+ 
+QABUL MA'LUMOTLARI:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Shifokor:   ${bemor.shifokor}
+Vaqt:       ${bemor.vaqt}
+Shikoyat:   ${bemor.shikoyat || 'Ko\'rsatilmagan'}
+ 
+─────────────────────────────────────────────
+ 
+⏰ Iltimos, belgilangan vaqtda keling!
+📍 Qabulxonada ro'yxatdan o'ting
+🏥 Shifokoringizni kutib turing
+ 
+─────────────────────────────────────────────
+Sog'lig'ingiz baxt-saodat manbai!
+╔═══════════════════════════════════════════╗
+║         QARSHI Shahar Poliklinikasi     ║
+╚═══════════════════════════════════════════╝
+            `;
+ 
+            const blob = new Blob([talonText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `talon_${bemor.id}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+ 
+        // Bemorlarni filtrlash
+        function filterBemorlar() {
+            renderBemorlar();
+        }
+ 
+        function filterBemorlarByStatus(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderBemorlar();
+        }
+ 
+        // Shifokorlarni ko'rsatish
+        function renderShifokorlar() {
+            const container = document.getElementById('shifokorlarList');
+            container.innerHTML = '';
+            
+            shifokorlar.forEach(s => {
+                const bemorCount = bemorlar.filter(b => 
+                    b.shifokor === s.ism && 
+                    b.sana === new Date().toISOString().split('T')[0]
+                ).length;
+ 
+                container.innerHTML += `
+                    <div class="doctor-card">
+                        <h3>${s.ism}</h3>
+                        <div class="specialty">${s.mutaxassislik}</div>
+                        <div class="room">Xona: ${s.xona}</div>
+                        ${s.telefon ? `<div class="room">📞 ${s.telefon}</div>` : ''}
+                        <div style="margin-top: 10px; color: #667eea; font-weight: 500;">
+                            Bugungi bemorlar: ${bemorCount} ta
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-danger" onclick="deleteShifokor(${s.id})">O'chirish</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+ 
+        // Shifokor qo'shish
+        function addShifokor(e) {
+            e.preventDefault();
+            
+            const shifokor = {
+                id: shifokorlar.length > 0 ? Math.max(...shifokorlar.map(s => s.id)) + 1 : 1,
+                ism: document.getElementById('shifokorIsm').value,
+                mutaxassislik: document.getElementById('shifokorMutaxassislik').value,
+                xona: document.getElementById('shifokorXona').value,
+                telefon: document.getElementById('shifokorTelefon').value
+            };
+ 
+            shifokorlar.push(shifokor);
+            saveToStorage();
+            renderShifokorlar();
+            updateStats();
+            closeModal('shifokorQoshish');
+            e.target.reset();
+            alert('✅ Shifokor muvaffaqiyatli qo\'shildi!');
+        }
+ 
+        // Shifokor o'chirish
+        function deleteShifokor(id) {
+            if (confirm('Shifokor ma\'lumotlarini o\'chirmoqchimisiz?')) {
+                shifokorlar = shifokorlar.filter(s => s.id !== id);
+                saveToStorage();
+                renderShifokorlar();
+                updateStats();
+            }
+        }
+ 
+        // Dorilarni ko'rsatish
+        function renderDorilar() {
+            const container = document.getElementById('dorilarList');
+            const search = document.getElementById('searchDorilar').value.toLowerCase();
+            
+            const filtered = dorilar.filter(d => d.nom.toLowerCase().includes(search));
+            
+            container.innerHTML = '';
+            filtered.forEach(d => {
+                container.innerHTML += `
+                    <div class="prescription-item">
+                        <h4>${d.nom}</h4>
+                        <div class="dosage">Dozasi: ${d.doza || 'Ko\'rsatilmagan'}</div>
+                        <div style="color: #10b981; font-weight: 500; margin: 5px 0;">
+                            Narxi: ${d.narx ? d.narx.toLocaleString() + ' so\'m' : 'Ko\'rsatilmagan'}
+                        </div>
+                        <div style="color: #6b7280; font-size: 14px;">
+                            ${d.qollanish || 'Ma\'lumot yo\'q'}
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-danger" onclick="deleteDori(${d.id})">O'chirish</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+ 
+        // Dori qo'shish
+        function addDori(e) {
+            e.preventDefault();
+            
+            const dori = {
+                id: dorilar.length > 0 ? Math.max(...dorilar.map(d => d.id)) + 1 : 1,
+                nom: document.getElementById('doriNom').value,
+                doza: document.getElementById('doriDoza').value,
+                narx: parseInt(document.getElementById('doriNarx').value) || 0,
+                qollanish: document.getElementById('doriQollanish').value
+            };
+ 
+            dorilar.push(dori);
+            saveToStorage();
+            renderDorilar();
+            closeModal('doriQoshish');
+            e.target.reset();
+            alert('✅ Dori muvaffaqiyatli qo\'shildi!');
+        }
+ 
+        // Dori o'chirish
+        function deleteDori(id) {
+            if (confirm('Dori ma\'lumotlarini o\'chirmoqchimisiz?')) {
+                dorilar = dorilar.filter(d => d.id !== id);
+                saveToStorage();
+                renderDorilar();
+            }
+        }
+ 
+        function filterDorilar() {
+            renderDorilar();
+        }
+ 
+        // Kasallik tarixini ko'rsatish
+        function renderTarix() {
+            const container = document.getElementById('tarixList');
+            const search = document.getElementById('searchTarix').value.toLowerCase();
+            
+            const filtered = kasallikTarixi.filter(t => 
+                t.bemorIsm.toLowerCase().includes(search)
+            );
+ 
+            container.innerHTML = '';
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="info-card">Ma\'lumotlar topilmadi</div>';
+                return;
+            }
+ 
+            filtered.forEach(t => {
+                container.innerHTML += `
+                    <div class="history-item">
+                        <div class="date">${new Date(t.sana).toLocaleDateString('uz-UZ')}</div>
+                        <div class="diagnosis">Tashxis: ${t.tashxis}</div>
+                        <div class="notes">Bemor: ${t.bemorIsm}</div>
+                        <div class="notes">Shifokor: ${t.shifokor}</div>
+                        <div class="notes">Izoh: ${t.izoh}</div>
+                    </div>
+                `;
+            });
+        }
+ 
+        function filterTarix() {
+            renderTarix();
+        }
+ 
+        // To'lovlarni ko'rsatish
+        function renderPayments() {
+            const container = document.getElementById('paymentsList');
+            let total = 0;
+ 
+            container.innerHTML = '';
+            bemorlar.forEach(b => {
+                if (b.holat === 'tugallangan') {
+                    const amount = 150000; // Standart narx
+                    total += amount;
+ 
+                    container.innerHTML += `
+                        <div class="payment-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>${b.ism}</strong>
+                                    <div style="color: #6b7280; font-size: 14px;">
+                                        ${b.shifokor} • ${new Date(b.sana).toLocaleDateString('uz-UZ')}
+                                    </div>
+                                </div>
+                                <div style="color: #10b981; font-weight: bold; font-size: 18px;">
+                                    ${amount.toLocaleString()} so'm
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+ 
+            document.getElementById('totalPayment').innerHTML = `Jami tushum: ${total.toLocaleString()} so'm`;
+        }
+ 
+        // Statistikani yangilash
+        function updateStats() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('stat-today').textContent = bemorlar.filter(b => b.sana === today).length;
+            document.getElementById('stat-queue').textContent = bemorlar.filter(b => b.holat === 'navbatda').length;
+            document.getElementById('stat-active').textContent = bemorlar.filter(b => b.holat === 'qabulda').length;
+            document.getElementById('stat-doctors').textContent = shifokorlar.length;
+        }
+ 
+        // Hisobotlar
+        function generateReports() {
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Kunlik statistika
+            const dailyStats = document.getElementById('dailyStats');
+            const todayBemorlar = bemorlar.filter(b => b.sana === today);
+            dailyStats.innerHTML = `
+                <p><strong>Bugungi bemorlar soni:</strong> ${todayBemorlar.length} ta</p>
+                <p><strong>Navbatda:</strong> ${todayBemorlar.filter(b => b.holat === 'navbatda').length} ta</p>
+                <p><strong>Qabulda:</strong> ${todayBemorlar.filter(b => b.holat === 'qabulda').length} ta</p>
+                <p><strong>Tugallangan:</strong> ${todayBemorlar.filter(b => b.holat === 'tugallangan').length} ta</p>
+            `;
+ 
+            // Shifokorlar bo'yicha
+            const doctorStats = document.getElementById('doctorStats');
+            let doctorHTML = '';
+            shifokorlar.forEach(s => {
+                const count = todayBemorlar.filter(b => b.shifokor === s.ism).length;
+                doctorHTML += `<p><strong>${s.ism}:</strong> ${count} ta bemor</p>`;
+            });
+            doctorStats.innerHTML = doctorHTML;
+ 
+            // Moliyaviy hisobot
+            const financialStats = document.getElementById('financialStats');
+            const tugallanganCount = bemorlar.filter(b => b.holat === 'tugallangan').length;
+            const total = tugallanganCount * 150000;
+            financialStats.innerHTML = `
+                <p><strong>Tugallangan qabullar:</strong> ${tugallanganCount} ta</p>
+                <p><strong>Jami tushum:</strong> ${total.toLocaleString()} so'm</p>
+                <p><strong>O'rtacha narx:</strong> 150,000 so'm</p>
+            `;
+        }
+ 
+        // Ma'lumotlarni eksport qilish
+        function exportData() {
+            const data = {
+                bemorlar,
+                shifokorlar,
+                dorilar,
+                kasallikTarixi,
+                exportDate: new Date().toISOString()
+            };
+ 
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `poliklinika_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('✅ Ma\'lumotlar muvaffaqiyatli yuklab olindi!');
+        }
+ 
+        // Barcha ma'lumotlarni tozalash
+        function clearAllData() {
+            if (confirm('⚠️ DIQQAT! Barcha ma\'lumotlar o\'chiriladi. Davom etasizmi?')) {
+                if (confirm('Bu amalni qaytarib bo\'lmaydi! Ishonchingiz komilmi?')) {
+                    localStorage.clear();
+                    bemorlar = [];
+                    shifokorlar = [];
+                    dorilar = [];
+                    kasallikTarixi = [];
+                    renderBemorlar();
+                    renderShifokorlar();
+                    renderDorilar();
+                    renderTarix();
+                    renderPayments();
+                    updateStats();
+                    alert('✅ Barcha ma\'lumotlar tozalandi!');
+                }
+            }
+        }
+ 
+        // Sahifa yuklanganda
+        window.onload = function() {
+            loadFromStorage();
+            renderBemorlar();
+            renderShifokorlar();
+            renderDorilar();
+            renderTarix();
+            renderPayments();
+            updateStats();
+        };
+    </script>
+</body>
+</html>
